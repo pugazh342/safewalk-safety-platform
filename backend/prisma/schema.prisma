@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  VOLUNTEER
+  ADMIN
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  EMERGENCY
+}
+
+model User {
+  id                String             @id @default(uuid())
+  email             String             @unique
+  name              String
+  phone             String?
+  role              Role               @default(USER)
+  avatarUrl         String?
+  isVerified        Boolean            @default(false)
+  createdAt         DateTime           @default(now())
+  
+  emergencyContacts EmergencyContact[]
+}
+
+model EscortRequest {
+  id           String        @id @default(uuid())
+  userId       String        
+  volunteerId  String?
+  status       RequestStatus @default(PENDING)
+  
+  startLat     Float
+  startLng     Float
+  endLat       Float
+  endLng       Float
+  
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model EmergencyContact {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String
+  phone     String
+  email     String?  
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
